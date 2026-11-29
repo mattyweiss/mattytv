@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home dashboard</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;color:#eee;font-family:sans-serif;overflow:hidden}
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:1.2vh 1.2vw;height:100vh;padding:2vh 2vw}
+.col{display:flex;flex-direction:column;gap:1.2vh;min-width:0;min-height:0}
+.box{background:#1c1c1c;border-radius:12px;padding:1.6vh 1.6vw;display:flex;flex-direction:column;gap:0.8vh;min-width:0;min-height:0;overflow:hidden}
+.lbl{font-size:1.2vw;color:#999}
+.big{font-size:7vw;font-weight:500;line-height:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:1.5vw}
+.muted{color:#999}
+.temp{font-size:4.5vw;font-weight:500;line-height:1}
+.photo{position:relative;flex:1.4;min-height:0;overflow:hidden;border-radius:12px;background:#000}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
+.photo img.on{opacity:1}
+.lower{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2vw}
+.item{font-size:1.5vw;display:flex;align-items:center;gap:0.8vw;padding:0.3vh 0}
+.dot{width:1.2vw;height:1.2vw;border-radius:50%;border:2px solid #555;flex-shrink:0}
+.bar{height:0.8vh;border-radius:4px;background:#333}
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="col">
+    <div class="box" style="flex:1.1;justify-content:center">
+      <div class="lbl">Time and date</div>
+      <div class="big" id="time"></div>
+      <div class="row"><span id="date"></span></div>
+    </div>
+    <div class="box" style="flex:1">
+      <div class="lbl">Weather</div>
+      <div class="row" style="justify-content:flex-start;align-items:baseline"><span class="temp" id="temp"></span><span class="muted" id="cond"></span></div>
+      <div class="row" id="forecast"></div>
+    </div>
+    <div class="box" style="flex:1">
+      <div class="lbl">Sports</div>
+      <div id="sports"></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="photo" id="photo"></div>
+    <div class="lower">
+      <div class="box">
+        <div class="lbl">Today and reminders</div>
+        <div id="calendar"></div>
+        <div id="reminders"></div>
+      </div>
+      <div class="box">
+        <div class="lbl">Now playing</div>
+        <div id="music"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var DATA_URL = null;
+var REFRESH_MS = 10 * 60 * 1000;
+var PHOTO_MS = 10000;
+
+var SAMPLE = {
+  weather: { temp: 38, condition: 'Cloudy', forecast: [{ day: 'Mon', high: 40 }, { day: 'Tue', high: 44 }, { day: 'Wed', high: 41 }] },
+  sports: [
+    { team: 'Packers', line: 'L 13–26 vs Rams' },
+    { team: '', line: 'Next: @ Saints, Sun 12 PM' },
+    { team: 'Marquette', line: 'Tue 6:30 vs Wagner' },
+    { team: 'Brewers', line: 'No games scheduled' }
+  ],
+  calendar: [{ time: '10:00', title: 'Sample event' }],
+  reminders: ['Sample reminder', 'Sample reminder'],
+  music: { track: 'Track title', artist: 'Artist' },
+  photos: [
+    'https://picsum.photos/id/1015/1600/900',
+    'https://picsum.photos/id/1039/1600/900',
+    'https://picsum.photos/id/1043/1600/900'
+  ]
+};
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+function tick() {
+  var now = new Date();
+  document.getElementById('time').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  document.getElementById('date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+function renderWeather(w) {
+  document.getElementById('temp').textContent = w.temp + '°';
+  document.getElementById('cond').textContent = w.condition;
+  var f = document.getElementById('forecast');
+  f.innerHTML = '';
+  w.forecast.forEach(function (d) {
+    f.appendChild(el('span', 'muted', d.day + ' ' + d.high + '°'));
+  });
+}
+
+function renderSports(list) {
+  var box = document.getElementById('sports');
+  box.innerHTML = '';
+  list.forEach(function (s) {
+    var r = el('div', 'row');
+    r.appendChild(el('span', '', s.team));
+    r.appendChild(el('span', 'muted', s.line));
+    box.appendChild(r);
+  });
+}
+
+function renderCalendar(events, reminders) {
+  var c = document.getElementById('calendar');
+  c.innerHTML = '';
+  events.forEach(function (e) {
+    c.appendChild(el('div', 'row', e.time + '  ' + e.title));
+  });
+  var r = document.getElementById('reminders');
+  r.innerHTML = '';
+  reminders.forEach(function (text) {
+    var item = el('div', 'item');
+    item.appendChild(el('span', 'dot'));
+    item.appendChild(el('span', '', text));
+    r.appendChild(item);
+  });
+}
+
+function renderMusic(m) {
+  var box = document.getElementById('music');
+  box.innerHTML = '';
+  box.appendChild(el('div', '', m.track));
+  box.appendChild(el('div', 'muted', m.artist));
+  box.appendChild(el('div', 'bar', null));
+}
+
+var photosStarted = false;
+function startPhotos(urls) {
+  if (photosStarted || !urls.length) return;
+  photosStarted = true;
+  var frame = document.getElementById('photo');
+  var imgs = urls.map(function (u) {
+    var img = el('img', '');
+    img.src = u;
+    frame.appendChild(img);
+    return img;
+  });
+  var i = 0;
+  imgs[0].classList.add('on');
+  if (imgs.length > 1) {
+    setInterval(function () {
+      imgs[i].classList.remove('on');
+      i = (i + 1) % imgs.length;
+      imgs[i].classList.add('on');
+    }, PHOTO_MS);
+  }
+}
+
+function render(d) {
+  renderWeather(d.weather);
+  renderSports(d.sports);
+  renderCalendar(d.calendar, d.reminders);
+  renderMusic(d.music);
+  startPhotos(d.photos);
+}
+
+function load() {
+  if (!DATA_URL) { render(SAMPLE); return; }
+  fetch(DATA_URL)
+    .then(function (r) { return r.json(); })
+    .then(render)
+    .catch(function () { render(SAMPLE); });
+}
+
+tick();
+setInterval(tick, 1000);
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
