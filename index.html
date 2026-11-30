@@ -137,6 +137,9 @@ var PHOTO_MS = 10000;
 var NOW_PLAYING_URL = 'https://mattytv.matthew-weiss.workers.dev/spotify/now';
 var SPOTIFY_CONTROL_URL = 'https://mattytv.matthew-weiss.workers.dev/spotify/control';
 var NOW_PLAYING_REFRESH_MS = 15 * 1000;
+var PHOTO_LIST_URL = 'https://mattytv.matthew-weiss.workers.dev/photos/list';
+var PHOTO_FILE_URL = 'https://mattytv.matthew-weiss.workers.dev/photos/file?id=';
+var PHOTO_REFRESH_MS = 60 * 60 * 1000;
 var nowState = { playing: false };
 var nowFetchedAt = 0;
 
@@ -206,8 +209,7 @@ var SAMPLE = {
   },
   sports: [
     { team: 'Packers', logo: '', result: 'L', score: '13–26', opp: 'vs Rams', next: 'Next: @ Saints, Sun 12:00 PM' },
-    { team: 'Marquette', logo: '', note: 'No recent result', next: 'Next: vs Wagner, Tue 6:30 PM' },
-    { team: 'Brewers', logo: '', note: 'No games scheduled' }
+    { team: 'Marquette', logo: '', note: 'No recent result', next: 'Next: vs Wagner, Tue 6:30 PM' }
   ],
   calendar: [{ time: '10:00', title: 'Sample event' }],
   reminders: ['Sample reminder', 'Sample reminder'],
@@ -410,26 +412,56 @@ function loadNowPlaying() {
     });
 }
 
-var photosStarted = false;
-function startPhotos(urls) {
-  if (photosStarted || !urls || !urls.length) return;
-  photosStarted = true;
+var photoUrls = [];
+var photoImgs = [];
+var photoIdx = 0;
+var photoTimer = null;
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function setPhotoUrls(urls) {
+  if (!urls || !urls.length) return;
+  if (urls.join('|') === photoUrls.join('|')) return;
+  photoUrls = urls;
   var frame = document.getElementById('photo');
-  var imgs = urls.map(function (u) {
+  frame.innerHTML = '';
+  photoImgs = shuffle(urls).map(function (u) {
     var img = el('img', '');
     img.src = u;
+    img.onerror = function () { this.style.display = 'none'; };
     frame.appendChild(img);
     return img;
   });
-  var i = 0;
-  imgs[0].classList.add('on');
-  if (imgs.length > 1) {
-    setInterval(function () {
-      imgs[i].classList.remove('on');
-      i = (i + 1) % imgs.length;
-      imgs[i].classList.add('on');
-    }, PHOTO_MS);
+  photoIdx = 0;
+  if (photoImgs.length) photoImgs[0].classList.add('on');
+  if (!photoTimer && photoImgs.length > 1) {
+    photoTimer = setInterval(nextPhoto, PHOTO_MS);
   }
+}
+
+function nextPhoto() {
+  if (photoImgs.length < 2) return;
+  photoImgs[photoIdx].classList.remove('on');
+  photoIdx = (photoIdx + 1) % photoImgs.length;
+  photoImgs[photoIdx].classList.add('on');
+}
+
+function loadPhotos() {
+  fetch(PHOTO_LIST_URL)
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.ids && j.ids.length) {
+        setPhotoUrls(j.ids.map(function (id) { return PHOTO_FILE_URL + encodeURIComponent(id); }));
+      }
+    })
+    .catch(function () { /* keep the current photos */ });
 }
 
 function render(d) {
@@ -437,7 +469,6 @@ function render(d) {
   renderWeather(d.weather);
   renderSports(d.sports);
   renderCalendar(d.calendar, d.reminders);
-  startPhotos(d.photos);
 }
 
 var SPORTS_REFRESH_MS = 30 * 60 * 1000;
@@ -445,8 +476,7 @@ var SPORTS_REFRESH_MS = 30 * 60 * 1000;
 var SPORTS_PROXY = 'https://mattytv.matthew-weiss.workers.dev/?url=';
 var SPORTS = [
   { name: 'Packers', league: 'football/nfl', match: 'Green Bay Packers' },
-  { name: 'Marquette', league: 'basketball/mens-college-basketball', match: 'Marquette' },
-  { name: 'Brewers', league: 'baseball/mlb', match: 'Milwaukee Brewers' }
+  { name: 'Marquette', league: 'basketball/mens-college-basketball', match: 'Marquette' }
 ];
 
 function fetchJson(url) {
@@ -740,6 +770,9 @@ document.addEventListener('keydown', function (e) {
 tick();
 setInterval(function () { tick(); updateProgress(); }, 1000);
 render(SAMPLE);
+setPhotoUrls(SAMPLE.photos);
+loadPhotos();
+setInterval(loadPhotos, PHOTO_REFRESH_MS);
 loadWeather();
 setInterval(loadWeather, WEATHER_REFRESH_MS);
 loadSports();
