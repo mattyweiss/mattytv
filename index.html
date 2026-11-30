@@ -4,24 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#111;color:#eee;font-family:sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#0b0b0c;color:#f2f2f4;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-feature-settings:'cv11','ss01';overflow:hidden;-webkit-font-smoothing:antialiased}
 .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:1.2vh 1.2vw;height:100vh;padding:2vh 2vw}
 .col{display:flex;flex-direction:column;gap:1.2vh;min-width:0;min-height:0}
-.box{background:#1c1c1c;border-radius:12px;padding:1.6vh 1.6vw;display:flex;flex-direction:column;gap:0.8vh;min-width:0;min-height:0;overflow:hidden}
-.lbl{font-size:1.2vw;color:#999}
-.big{font-size:7vw;font-weight:500;line-height:1}
+.box{background:#161618;border:1px solid #232326;border-radius:16px;padding:1.6vh 1.6vw;display:flex;flex-direction:column;gap:0.8vh;min-width:0;min-height:0;overflow:hidden}
+.box.focusable{cursor:pointer}
+.box.focusable:focus{outline:3px solid #6cf;outline-offset:2px}
+.lbl{font-size:1.1vw;color:#8e8e93;font-weight:500;letter-spacing:0.06em;text-transform:uppercase}
+.big{font-size:7vw;font-weight:600;line-height:1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .row{display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:1.5vw}
-.muted{color:#999}
-.temp{font-size:4.5vw;font-weight:500;line-height:1}
-.photo{position:relative;flex:1.4;min-height:0;overflow:hidden;border-radius:12px;background:#000}
+.muted{color:#8e8e93}
+.temp{font-size:4.8vw;font-weight:600;line-height:1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+.wx-top{display:flex;align-items:baseline;gap:1.2vw;flex-wrap:wrap}
+.wx-meta{font-size:1.3vw;color:#999}
+.cells{display:flex;gap:0.6vw}
+.cell{flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3vh;font-size:1.2vw;background:#1f1f22;border-radius:10px;padding:0.8vh 0.3vw;min-width:0}
+.cell .v{font-size:1.6vw;color:#eee}
+.cell .s{color:#999;white-space:nowrap}
+.wet{color:#7cc4ff}
+.photo{position:relative;flex:1.4;min-height:0;overflow:hidden;border-radius:16px;background:#000}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
 .photo img.on{opacity:1}
 .lower{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2vw}
 .item{font-size:1.5vw;display:flex;align-items:center;gap:0.8vw;padding:0.3vh 0}
 .dot{width:1.2vw;height:1.2vw;border-radius:50%;border:2px solid #555;flex-shrink:0}
 .bar{height:0.8vh;border-radius:4px;background:#333}
+.attr{font-size:1vw;color:#666;margin-top:auto}
+.np{display:flex;flex-direction:column;gap:1.2vh;align-items:stretch;flex:1;min-height:0}
+.np img{width:13vh;height:13vh;align-self:flex-start;border-radius:12px;object-fit:cover;flex-shrink:0;background:#222}
+.np .info{min-width:0;display:flex;flex-direction:column;gap:0.6vh}
+.np .t{font-size:1.9vw;font-weight:600;line-height:1.2}
+.np .a{font-size:1.4vw;color:#8e8e93;line-height:1.2}
+.mq{display:block;overflow:hidden;white-space:nowrap}
+.mq span{display:inline-block}
+.mq.run span{animation:mq 14s ease-in-out infinite alternate}
+@keyframes mq{0%,20%{transform:translateX(0)}80%,100%{transform:translateX(var(--shift))}}
+.np .track{height:0.6vh;border-radius:4px;background:#2a2a2e;margin-top:1vh;overflow:hidden}
+.np .fill{height:100%;width:0%;background:#1db954;border-radius:4px}
+.np .off{font-size:1.5vw;color:#8e8e93}
+.ctls{display:flex;gap:1.2vw;align-items:center;margin-top:1.4vh}
+.ctl{width:4.2vw;height:4.2vw;min-width:48px;min-height:48px;max-width:72px;max-height:72px;border-radius:50%;border:none;background:#242426;color:#f2f2f4;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.ctl svg{width:50%;height:50%}
+.ctl.main{background:#f2f2f4;color:#0b0b0c}
+.ctl:focus{outline:3px solid #6cf;outline-offset:3px}
+.overlay{position:fixed;inset:0;background:#0b0b0c;display:none;flex-direction:column;padding:4vh 4vw;gap:3vh;z-index:10}
+.overlay.on{display:flex}
+.ov-title{font-size:1.8vw;color:#8e8e93;font-weight:500;letter-spacing:0.06em;text-transform:uppercase}
+.ov-big{font-size:12vw;font-weight:600;line-height:1;letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
+.ov-cond{font-size:3vw;color:#8e8e93;font-weight:500}
+.ov-list .row{font-size:2.6vw;padding:1.4vh 0;border-bottom:1px solid #2a2a2a}
+.ov-cells{display:flex;gap:0.8vw}
+.ov-cells .cell{font-size:1.8vw;padding:1.5vh 0.4vw}
+.ov-cells .cell .v{font-size:2.6vw}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:2vw;font-size:2.4vw;padding:1.2vh 0;border-bottom:1px solid #2a2a2a}
+.drow .d{width:12vw}
+.drow .c{flex:1;color:#999}
+.hint{margin-top:auto;font-size:1.4vw;color:#666}
+.team{display:flex;align-items:center;gap:0.8vw;padding:0.5vh 0;border-bottom:1px solid #2a2a2a;min-width:0}
+.team:last-child{border-bottom:none}
+.team .logo{width:2.8vw;height:2.8vw;object-fit:contain;flex-shrink:0}
+.team .mid{flex:1;min-width:0;display:flex;flex-direction:column}
+.team .tname{font-size:1.5vw;font-weight:600}
+.team .mid .muted{font-size:1.1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{display:flex;flex-direction:column;align-items:flex-end;font-size:2vw;font-weight:600;font-variant-numeric:tabular-nums}
+.score .res{font-size:1vw}
+.win .res{color:#6fd88a}
+.loss .res{color:#f08080}
+.expanded .logo{width:6vw;height:6vw}
+.expanded .tname{font-size:2.6vw;letter-spacing:0}
+.expanded .mid .muted{font-size:1.8vw;letter-spacing:0}
+.expanded .score{font-size:3.4vw;letter-spacing:0}
+.expanded .score .res{font-size:1.6vw;letter-spacing:0.02em}
+.team.expanded{padding:1.4vh 0}
+.ico svg{width:2.2vw;height:2.2vw;display:block}
+.ico-big svg{width:5.5vw;height:5.5vw;display:block}
+.ico-xl svg{width:9vw;height:9vw;display:block}
+.cell .ico{display:flex;justify-content:center}
 </style>
 </head>
 <body>
@@ -32,12 +95,14 @@ html,body{margin:0;height:100%;background:#111;color:#eee;font-family:sans-serif
       <div class="big" id="time"></div>
       <div class="row"><span id="date"></span></div>
     </div>
-    <div class="box" style="flex:1">
+    <div class="box focusable" tabindex="0" data-view="weather" style="flex:1.6">
       <div class="lbl">Weather</div>
-      <div class="row" style="justify-content:flex-start;align-items:baseline"><span class="temp" id="temp"></span><span class="muted" id="cond"></span></div>
-      <div class="row" id="forecast"></div>
+      <div class="wx-top"><span class="ico-big" id="icon-now"></span><span class="temp" id="temp"></span><span id="cond"></span></div>
+      <div class="wx-meta" id="wxmeta"></div>
+      <div class="cells" id="daily"></div>
+      <div class="attr">Weather data by <a href="https://open-meteo.com" style="color:inherit">Open-Meteo.com</a></div>
     </div>
-    <div class="box" style="flex:1">
+    <div class="box focusable" tabindex="0" data-view="sports" style="flex:1">
       <div class="lbl">Sports</div>
       <div id="sports"></div>
     </div>
@@ -57,22 +122,96 @@ html,body{margin:0;height:100%;background:#111;color:#eee;font-family:sans-serif
     </div>
   </div>
 </div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="ov-title" id="ov-title"></div>
+  <div id="ov-body" style="display:flex;flex-direction:column;gap:3vh;flex:1;min-height:0;overflow:hidden"></div>
+  <div class="hint">Press Back to return</div>
+</div>
+
 <script>
 var DATA_URL = null;
 var REFRESH_MS = 10 * 60 * 1000;
+var WEATHER_REFRESH_MS = 15 * 60 * 1000;
 var PHOTO_MS = 10000;
+var NOW_PLAYING_URL = 'https://mattytv.matthew-weiss.workers.dev/spotify/now';
+var SPOTIFY_CONTROL_URL = 'https://mattytv.matthew-weiss.workers.dev/spotify/control';
+var NOW_PLAYING_REFRESH_MS = 15 * 1000;
+var nowState = { playing: false };
+var nowFetchedAt = 0;
+
+var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast' +
+  '?latitude=43.08308&longitude=-87.88485' +
+  '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m' +
+  '&hourly=temperature_2m,precipitation_probability,weather_code' +
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum' +
+  '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch' +
+  '&timezone=America%2FChicago&forecast_days=7';
+
+var WMO = {
+  0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast',
+  45: 'Fog', 48: 'Fog',
+  51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
+  61: 'Rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
+  71: 'Snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
+  80: 'Rain showers', 81: 'Rain showers', 82: 'Heavy showers',
+  85: 'Snow showers', 86: 'Snow showers',
+  95: 'Thunderstorm', 96: 'Thunderstorm', 99: 'Thunderstorm'
+};
+
+var ICONS = {
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc857"/><g stroke="#ffc857" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>',
+  partly: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="#ffc857"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8 19z" fill="#cfd8dc"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z" fill="#b0bec5"/></svg>',
+  rain: '<svg viewBox="0 0 24 24"><path d="M7 14h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7 14z" fill="#b0bec5"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3" stroke="#7cc4ff" stroke-width="2" stroke-linecap="round"/></svg>',
+  snow: '<svg viewBox="0 0 24 24"><path d="M7 14h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7 14z" fill="#b0bec5"/><circle cx="8" cy="18" r="1.3" fill="#fff"/><circle cx="12" cy="20" r="1.3" fill="#fff"/><circle cx="16" cy="18" r="1.3" fill="#fff"/></svg>',
+  fog: '<svg viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16" stroke="#b0bec5" stroke-width="2" stroke-linecap="round"/></svg>',
+  storm: '<svg viewBox="0 0 24 24"><path d="M7 14h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7 14z" fill="#90a4ae"/><path d="M12 14l-2 4h3l-2 4" stroke="#ffc857" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>'
+};
+
+function iconFor(cond) {
+  var c = (cond || '').toLowerCase();
+  if (c.indexOf('thunder') !== -1) return ICONS.storm;
+  if (c.indexOf('snow') !== -1) return ICONS.snow;
+  if (c.indexOf('rain') !== -1 || c.indexOf('drizzle') !== -1 || c.indexOf('shower') !== -1) return ICONS.rain;
+  if (c.indexOf('fog') !== -1) return ICONS.fog;
+  if (c.indexOf('partly') !== -1) return ICONS.partly;
+  if (c.indexOf('overcast') !== -1 || c.indexOf('cloud') !== -1) return ICONS.cloud;
+  if (c.indexOf('clear') !== -1) return ICONS.sun;
+  return ICONS.cloud;
+}
+
+function iconEl(cond, cls) {
+  var s = el('span', cls || 'ico');
+  s.innerHTML = iconFor(cond);
+  return s;
+}
 
 var SAMPLE = {
-  weather: { temp: 38, condition: 'Cloudy', forecast: [{ day: 'Mon', high: 40 }, { day: 'Tue', high: 44 }, { day: 'Wed', high: 41 }] },
+  weather: {
+    temp: 38, feels: 31, condition: 'Cloudy', wind: 12, precipNow: 20,
+    hourly: [
+      { time: '3 PM', temp: 38, precip: 20, cond: 'Cloudy' },
+      { time: '4 PM', temp: 37, precip: 30, cond: 'Cloudy' },
+      { time: '5 PM', temp: 36, precip: 40, cond: 'Rain' },
+      { time: '6 PM', temp: 35, precip: 50, cond: 'Rain' },
+      { time: '7 PM', temp: 34, precip: 40, cond: 'Rain' },
+      { time: '8 PM', temp: 33, precip: 30, cond: 'Cloudy' }
+    ],
+    daily: [
+      { day: 'Sun', cond: 'Cloudy', high: 40, low: 31, precip: 40, snow: 0 },
+      { day: 'Mon', cond: 'Snow', high: 36, low: 28, precip: 70, snow: 1.5 },
+      { day: 'Tue', cond: 'Partly cloudy', high: 44, low: 33, precip: 10, snow: 0 }
+    ]
+  },
   sports: [
-    { team: 'Packers', line: 'L 13–26 vs Rams' },
-    { team: '', line: 'Next: @ Saints, Sun 12 PM' },
-    { team: 'Marquette', line: 'Tue 6:30 vs Wagner' },
-    { team: 'Brewers', line: 'No games scheduled' }
+    { team: 'Packers', logo: '', result: 'L', score: '13–26', opp: 'vs Rams', next: 'Next: @ Saints, Sun 12:00 PM' },
+    { team: 'Marquette', logo: '', note: 'No recent result', next: 'Next: vs Wagner, Tue 6:30 PM' },
+    { team: 'Brewers', logo: '', note: 'No games scheduled' }
   ],
   calendar: [{ time: '10:00', title: 'Sample event' }],
   reminders: ['Sample reminder', 'Sample reminder'],
-  music: { track: 'Track title', artist: 'Artist' },
+  music: { playing: false },
   photos: [
     'https://picsum.photos/id/1015/1600/900',
     'https://picsum.photos/id/1039/1600/900',
@@ -80,11 +219,25 @@ var SAMPLE = {
   ]
 };
 
+var lastData = SAMPLE;
+var openedFrom = null;
+var currentView = null;
+
 function el(tag, cls, text) {
   var e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text !== undefined && text !== null) e.textContent = text;
   return e;
+}
+
+function cell(time, temp, precip, cond) {
+  var c = el('div', 'cell');
+  c.appendChild(el('div', 's', time));
+  c.appendChild(iconEl(cond));
+  c.appendChild(el('div', 'v', temp + '°'));
+  var p = el('div', precip >= 30 ? 'wet' : 's', precip + '%');
+  c.appendChild(p);
+  return c;
 }
 
 function tick() {
@@ -94,24 +247,29 @@ function tick() {
 }
 
 function renderWeather(w) {
+  document.getElementById('icon-now').innerHTML = iconFor(w.condition);
   document.getElementById('temp').textContent = w.temp + '°';
   document.getElementById('cond').textContent = w.condition;
-  var f = document.getElementById('forecast');
-  f.innerHTML = '';
-  w.forecast.forEach(function (d) {
-    f.appendChild(el('span', 'muted', d.day + ' ' + d.high + '°'));
+  document.getElementById('wxmeta').textContent =
+    'Feels like ' + w.feels + '°  ·  Chance of precip ' + w.precipNow + '%  ·  Wind ' + w.wind + ' mph';
+
+  var d = document.getElementById('daily');
+  d.innerHTML = '';
+  w.daily.slice(0, 3).forEach(function (x) {
+    var c = el('div', 'cell');
+    c.appendChild(el('div', 's', x.day));
+    c.appendChild(iconEl(x.cond));
+    c.appendChild(el('div', 'v', x.high + '° / ' + x.low + '°'));
+    var extra = x.snow > 0 ? x.snow.toFixed(1) + '" snow' : x.precip + '% precip';
+    c.appendChild(el('div', x.precip >= 30 || x.snow > 0 ? 'wet' : 's', extra));
+    d.appendChild(c);
   });
 }
 
 function renderSports(list) {
   var box = document.getElementById('sports');
   box.innerHTML = '';
-  list.forEach(function (s) {
-    var r = el('div', 'row');
-    r.appendChild(el('span', '', s.team));
-    r.appendChild(el('span', 'muted', s.line));
-    box.appendChild(r);
-  });
+  list.forEach(function (item) { box.appendChild(sportCard(item, false)); });
 }
 
 function renderCalendar(events, reminders) {
@@ -130,17 +288,131 @@ function renderCalendar(events, reminders) {
   });
 }
 
+var lastMusicKey = '';
+
+function marquee(text, cls) {
+  var wrap = el('div', 'mq ' + cls);
+  wrap.appendChild(el('span', '', text || ''));
+  return wrap;
+}
+
+function fitMarquees(root) {
+  var wraps = root.querySelectorAll('.mq');
+  for (var i = 0; i < wraps.length; i++) {
+    var w = wraps[i];
+    var inner = w.firstChild;
+    var over = inner.scrollWidth - w.clientWidth;
+    if (over > 0) {
+      w.style.setProperty('--shift', (-over - 24) + 'px');
+      w.classList.add('run');
+    } else {
+      w.classList.remove('run');
+    }
+  }
+}
+
 function renderMusic(m) {
   var box = document.getElementById('music');
+
+  if (!m || !m.track) {
+    lastMusicKey = '';
+    box.innerHTML = '';
+    box.className = 'np';
+    box.appendChild(el('div', 'off', m && m.error ? 'Spotify unavailable' : 'Nothing playing'));
+    return;
+  }
+
+  var key = m.track + '|' + m.artist + '|' + (m.art || '');
+  if (key === lastMusicKey && document.getElementById('np-fill')) {
+    // Same song: only update the play/pause icon, so scrolling text doesn't restart.
+    var main = box.querySelector('.ctl.main');
+    if (main) {
+      main.innerHTML = m.playing ? ICON_PAUSE : ICON_PLAY;
+      main.setAttribute('aria-label', m.playing ? 'Pause' : 'Play');
+    }
+    updateProgress();
+    return;
+  }
+
+  lastMusicKey = key;
   box.innerHTML = '';
-  box.appendChild(el('div', '', m.track));
-  box.appendChild(el('div', 'muted', m.artist));
-  box.appendChild(el('div', 'bar', null));
+  box.className = 'np';
+
+  var img = el('img', '');
+  img.src = m.art || '';
+  img.alt = '';
+  img.onerror = function () { this.style.visibility = 'hidden'; };
+  box.appendChild(img);
+
+  var info = el('div', 'info');
+  info.appendChild(marquee(m.track, 't'));
+  info.appendChild(marquee(m.artist, 'a'));
+  var track = el('div', 'track');
+  var fill = el('div', 'fill');
+  fill.id = 'np-fill';
+  track.appendChild(fill);
+  info.appendChild(track);
+  info.appendChild(controlsRow(m.playing));
+  box.appendChild(info);
+
+  fitMarquees(box);
+  updateProgress();
+}
+
+var ICON_PREV = '<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 6v12z" fill="currentColor"/></svg>';
+var ICON_NEXT = '<svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z" fill="currentColor"/></svg>';
+var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+var ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
+
+function controlButton(action, icon, label, isMain) {
+  var b = document.createElement('button');
+  b.className = 'ctl' + (isMain ? ' main' : '');
+  b.setAttribute('data-action', action);
+  b.setAttribute('aria-label', label);
+  b.innerHTML = icon;
+  b.onclick = function () { controlSpotify(action); };
+  return b;
+}
+
+function controlsRow(isPlaying) {
+  var row = el('div', 'ctls');
+  row.appendChild(controlButton('previous', ICON_PREV, 'Previous'));
+  row.appendChild(controlButton('toggle', isPlaying ? ICON_PAUSE : ICON_PLAY, isPlaying ? 'Pause' : 'Play', true));
+  row.appendChild(controlButton('next', ICON_NEXT, 'Next'));
+  return row;
+}
+
+function controlSpotify(action) {
+  if (action === 'toggle') action = nowState.playing ? 'pause' : 'play';
+  fetch(SPOTIFY_CONTROL_URL + '?action=' + action, { method: 'POST' })
+    .then(function () { setTimeout(loadNowPlaying, 400); })
+    .catch(function () { /* keep the current display */ });
+}
+
+function updateProgress() {
+  var fill = document.getElementById('np-fill');
+  if (!fill || !nowState.playing || !nowState.durationMs) return;
+  var elapsed = nowState.progressMs + (Date.now() - nowFetchedAt);
+  var pct = Math.min(100, Math.max(0, (elapsed / nowState.durationMs) * 100));
+  fill.style.width = pct + '%';
+}
+
+function loadNowPlaying() {
+  fetch(NOW_PLAYING_URL)
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      nowState = j;
+      nowFetchedAt = Date.now();
+      renderMusic(j.playing || j.track ? j : { error: j.error });
+    })
+    .catch(function () {
+      renderMusic({ error: true });
+    });
 }
 
 var photosStarted = false;
 function startPhotos(urls) {
-  if (photosStarted || !urls.length) return;
+  if (photosStarted || !urls || !urls.length) return;
   photosStarted = true;
   var frame = document.getElementById('photo');
   var imgs = urls.map(function (u) {
@@ -161,23 +433,319 @@ function startPhotos(urls) {
 }
 
 function render(d) {
+  lastData = d;
   renderWeather(d.weather);
   renderSports(d.sports);
   renderCalendar(d.calendar, d.reminders);
-  renderMusic(d.music);
   startPhotos(d.photos);
 }
 
+var SPORTS_REFRESH_MS = 30 * 60 * 1000;
+// Paste your Cloudflare Worker address here, ending in ?url=
+var SPORTS_PROXY = 'https://mattytv.matthew-weiss.workers.dev/?url=';
+var SPORTS = [
+  { name: 'Packers', league: 'football/nfl', match: 'Green Bay Packers' },
+  { name: 'Marquette', league: 'basketball/mens-college-basketball', match: 'Marquette' },
+  { name: 'Brewers', league: 'baseball/mlb', match: 'Milwaukee Brewers' }
+];
+
+function fetchJson(url) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+
+function findTeam(teamsJson, match) {
+  var teams = teamsJson.sports[0].leagues[0].teams;
+  for (var i = 0; i < teams.length; i++) {
+    var t = teams[i].team;
+    if ((t.displayName || '').indexOf(match) !== -1) {
+      var logo = (t.logos && t.logos[0] && t.logos[0].href) || '';
+      return { id: t.id, logo: logo };
+    }
+  }
+  return null;
+}
+
+function scoreOf(c) {
+  if (c.score === undefined || c.score === null) return '';
+  if (typeof c.score === 'object') return c.score.displayValue || c.score.value || '';
+  return String(c.score);
+}
+
+function oppName(c) {
+  return (c.team && (c.team.shortDisplayName || c.team.displayName)) || '';
+}
+
+function dayAndTime(iso) {
+  var d = new Date(iso);
+  return d.toLocaleDateString([], { weekday: 'short' }) + ' ' +
+    d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function sportItem(schedule, teamId, name, logo) {
+  var now = Date.now();
+  var last = null;
+  var next = null;
+  (schedule.events || []).forEach(function (ev) {
+    var comp = ev.competitions && ev.competitions[0];
+    if (!comp) return;
+    var done = !!(comp.status && comp.status.type && comp.status.type.completed);
+    if (done) {
+      last = { comp: comp, date: ev.date };
+    } else if (!next && new Date(ev.date).getTime() >= now) {
+      next = { comp: comp, date: ev.date };
+    }
+  });
+
+  function sideOf(comp) {
+    var us = null, them = null;
+    comp.competitors.forEach(function (c) {
+      if (c.team && String(c.team.id) === String(teamId)) us = c; else them = c;
+    });
+    return { us: us, them: them };
+  }
+
+  var item = { team: name, logo: logo, note: 'No recent result' };
+
+  if (last) {
+    var a = sideOf(last.comp);
+    if (a.us && a.them) {
+      item = {
+        team: name,
+        logo: logo,
+        result: a.us.winner ? 'W' : 'L',
+        score: scoreOf(a.us) + '–' + scoreOf(a.them),
+        opp: (a.us.homeAway === 'home' ? 'vs ' : '@ ') + oppName(a.them)
+      };
+    }
+  }
+
+  if (next) {
+    var b = sideOf(next.comp);
+    if (b.us && b.them) {
+      item.next = 'Next: ' + (b.us.homeAway === 'home' ? 'vs ' : '@ ') + oppName(b.them) +
+        ', ' + dayAndTime(next.date);
+    }
+  }
+  if (!item.next) item.next = 'No upcoming games listed';
+  return item;
+}
+
+function sportCard(item, big) {
+  var card = el('div', 'team' + (big ? ' expanded' : ''));
+  var img = el('img', 'logo');
+  img.src = item.logo || '';
+  img.alt = item.team;
+  img.onerror = function () { this.style.visibility = 'hidden'; };
+  card.appendChild(img);
+
+  var mid = el('div', 'mid');
+  mid.appendChild(el('div', 'tname', item.team));
+  if (item.result) {
+    mid.appendChild(el('div', 'muted', item.opp));
+  } else {
+    mid.appendChild(el('div', 'muted', item.note || ''));
+  }
+  if (item.next) mid.appendChild(el('div', 'muted', item.next));
+  card.appendChild(mid);
+
+  if (item.result) {
+    var sc = el('div', 'score ' + (item.result === 'W' ? 'win' : 'loss'));
+    sc.appendChild(el('span', 'res', item.result === 'W' ? 'FINAL · W' : 'FINAL · L'));
+    sc.appendChild(el('span', '', item.score));
+    card.appendChild(sc);
+  }
+  return card;
+}
+
+function loadSports() {
+  Promise.all(SPORTS.map(function (cfg) {
+    var teamsUrl = 'https://site.api.espn.com/apis/site/v2/sports/' + cfg.league + '/teams?limit=1000';
+    return fetchJson(SPORTS_PROXY + encodeURIComponent(teamsUrl)).then(function (teamsJson) {
+      var found = findTeam(teamsJson, cfg.match);
+      if (!found) throw new Error('team not found: ' + cfg.name);
+      var schedUrl = 'https://site.api.espn.com/apis/site/v2/sports/' + cfg.league + '/teams/' + found.id + '/schedule';
+      return fetchJson(SPORTS_PROXY + encodeURIComponent(schedUrl)).then(function (sched) {
+        return sportItem(sched, found.id, cfg.name, found.logo);
+      });
+    }).catch(function () {
+      return { team: cfg.name, logo: '', note: 'Scores unavailable' };
+    });
+  })).then(function (items) {
+    lastData.sports = items;
+    renderSports(items);
+  });
+}
+
+var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function dayName(iso) {
+  var p = iso.split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return WEEKDAYS[d.getDay()];
+}
+
+function hourLabel(iso) {
+  var h = Number(iso.slice(11, 13));
+  return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+}
+
+function loadWeather() {
+  fetch(WEATHER_URL)
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var nowHour = j.current.time.slice(0, 13);
+      var start = 0;
+      for (var i = 0; i < j.hourly.time.length; i++) {
+        if (j.hourly.time[i].slice(0, 13) === nowHour) { start = i; break; }
+      }
+      var hourly = [];
+      for (var k = start; k < start + 12 && k < j.hourly.time.length; k++) {
+        hourly.push({
+          time: hourLabel(j.hourly.time[k]),
+          temp: Math.round(j.hourly.temperature_2m[k]),
+          precip: j.hourly.precipitation_probability[k],
+          cond: WMO[j.hourly.weather_code[k]] || ''
+        });
+      }
+      var daily = j.daily.time.map(function (t, i) {
+        return {
+          day: dayName(t),
+          cond: WMO[j.daily.weather_code[i]] || '',
+          high: Math.round(j.daily.temperature_2m_max[i]),
+          low: Math.round(j.daily.temperature_2m_min[i]),
+          precip: j.daily.precipitation_probability_max[i],
+          snow: j.daily.snowfall_sum[i]
+        };
+      });
+      var w = {
+        temp: Math.round(j.current.temperature_2m),
+        feels: Math.round(j.current.apparent_temperature),
+        condition: WMO[j.current.weather_code] || 'Unknown',
+        wind: Math.round(j.current.wind_speed_10m),
+        precipNow: hourly.length ? hourly[0].precip : 0,
+        hourly: hourly,
+        daily: daily
+      };
+      lastData.weather = w;
+      renderWeather(w);
+    })
+    .catch(function () { /* keep the last good weather, or sample data */ });
+}
+
 function load() {
-  if (!DATA_URL) { render(SAMPLE); return; }
+  if (!DATA_URL) { render(lastData); return; }
   fetch(DATA_URL)
     .then(function (r) { return r.json(); })
     .then(render)
-    .catch(function () { render(SAMPLE); });
+    .catch(function () { render(lastData); });
 }
 
+function openView(name) {
+  var overlay = document.getElementById('overlay');
+  var body = document.getElementById('ov-body');
+  var title = document.getElementById('ov-title');
+  body.innerHTML = '';
+  openedFrom = document.activeElement;
+  currentView = name;
+
+  if (name === 'weather') {
+    var w = lastData.weather;
+    title.textContent = 'Weather';
+
+    var top = el('div', 'wx-top');
+    top.appendChild(iconEl(w.condition, 'ico ico-xl'));
+    top.appendChild(el('span', 'ov-big', w.temp + '°'));
+    var side = el('div', '');
+    side.appendChild(el('div', 'ov-cond', w.condition));
+    side.appendChild(el('div', 'muted', 'Feels like ' + w.feels + '°  ·  Wind ' + w.wind + ' mph  ·  Precip ' + w.precipNow + '% now'));
+    top.appendChild(side);
+    body.appendChild(top);
+
+    body.appendChild(el('div', 'lbl', 'Next 12 hours'));
+    var hrs = el('div', 'ov-cells');
+    w.hourly.forEach(function (x) { hrs.appendChild(cell(x.time, x.temp, x.precip, x.cond)); });
+    body.appendChild(hrs);
+
+    body.appendChild(el('div', 'lbl', '7-day forecast'));
+    var list = el('div', '');
+    w.daily.forEach(function (x) {
+      var r = el('div', 'drow');
+      r.appendChild(el('span', 'd', x.day));
+      r.appendChild(iconEl(x.cond));
+      r.appendChild(el('span', 'c', x.cond));
+      var rain = x.precip + '% precip';
+      var snow = x.snow > 0 ? '  ·  ' + x.snow.toFixed(1) + '" snow' : '';
+      r.appendChild(el('span', x.precip >= 30 || x.snow > 0 ? 'wet' : 'muted', rain + snow));
+      r.appendChild(el('span', '', x.high + '° / ' + x.low + '°'));
+      list.appendChild(r);
+    });
+    body.appendChild(list);
+    body.appendChild(el('div', 'muted', 'Weather data by Open-Meteo.com'));
+  } else if (name === 'sports') {
+    title.textContent = 'Sports';
+    var sl = el('div', '');
+    lastData.sports.forEach(function (item) { sl.appendChild(sportCard(item, true)); });
+    body.appendChild(sl);
+  }
+
+  overlay.classList.add('on');
+}
+
+function closeView() {
+  document.getElementById('overlay').classList.remove('on');
+  currentView = null;
+  if (openedFrom && openedFrom.focus) openedFrom.focus();
+}
+
+function moveFocus(step) {
+  var items = Array.prototype.slice.call(document.querySelectorAll('.box.focusable, .ctl'));
+  if (!items.length) return;
+  var idx = items.indexOf(document.activeElement);
+  var next = idx === -1 ? 0 : (idx + step + items.length) % items.length;
+  items[next].focus();
+}
+
+document.addEventListener('keydown', function (e) {
+  var code = e.keyCode;
+  if (currentView) {
+    if (code === 10009 || code === 27 || code === 8) {
+      e.preventDefault();
+      closeView();
+    }
+    return;
+  }
+  if (code === 13) {
+    var target = document.activeElement;
+    if (target && target.getAttribute && target.getAttribute('data-action')) {
+      e.preventDefault();
+      controlSpotify(target.getAttribute('data-action'));
+      return;
+    }
+    if (target && target.getAttribute && target.getAttribute('data-view')) {
+      e.preventDefault();
+      openView(target.getAttribute('data-view'));
+    }
+  } else if (code === 39 || code === 40) {
+    e.preventDefault();
+    moveFocus(1);
+  } else if (code === 37 || code === 38) {
+    e.preventDefault();
+    moveFocus(-1);
+  }
+});
+
 tick();
-setInterval(tick, 1000);
+setInterval(function () { tick(); updateProgress(); }, 1000);
+render(SAMPLE);
+loadWeather();
+setInterval(loadWeather, WEATHER_REFRESH_MS);
+loadSports();
+setInterval(loadSports, SPORTS_REFRESH_MS);
+loadNowPlaying();
+setInterval(loadNowPlaying, NOW_PLAYING_REFRESH_MS);
 load();
 setInterval(load, REFRESH_MS);
 </script>
