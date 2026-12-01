@@ -36,6 +36,16 @@ html,body{margin:0;height:100%;background:#0b0b0c;color:#f2f2f4;font-family:'Int
 .bar{height:0.8vh;border-radius:4px;background:#333}
 .attr{font-size:1vw;color:#666;margin-top:auto}
 .np{display:flex;flex-direction:column;gap:1.2vh;align-items:stretch;flex:1;min-height:0}
+.nx{display:flex;flex-direction:column;gap:0.6vh;padding-bottom:1.6vh;margin-bottom:1vh;border-bottom:1px solid #2a2a2e}
+.nx .k{font-size:1vw;color:#8e8e93;text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
+.nx .t{font-size:2.4vw;font-weight:600;line-height:1.15;letter-spacing:-0.01em}
+.nx .s{font-size:1.4vw;color:#8e8e93}
+.nx .s .cd{color:#7cc4ff;font-weight:500}
+.evs{display:flex;flex-direction:column}
+.ev{display:grid;grid-template-columns:8vw 1fr;gap:1vw;align-items:baseline;padding:0.7vh 0;font-size:1.5vw;border-bottom:1px solid #1f1f22}
+.ev:last-child{border-bottom:none}
+.ev .tm{color:#8e8e93;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev .ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .np img{width:13vh;height:13vh;align-self:flex-start;border-radius:12px;object-fit:cover;flex-shrink:0;background:#222}
 .np .info{min-width:0;display:flex;flex-direction:column;gap:0.6vh}
 .np .t{font-size:1.9vw;font-weight:600;line-height:1.2}
@@ -280,16 +290,55 @@ function fmtTime(iso) {
   return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' });
 }
 
-function renderCalendar(events, reminders) {
+var calEvents = [];
+
+function countdownText(e) {
+  var now = Date.now();
+  var st = new Date(e.start).getTime();
+  if (st <= now) return 'happening now';
+  var m = Math.round((st - now) / 60000);
+  if (m < 60) return 'in ' + m + ' min';
+  var h = Math.floor(m / 60), r = m % 60;
+  return 'in ' + h + ' h' + (r ? ' ' + r + ' min' : '');
+}
+
+function renderCalendarView() {
   var c = document.getElementById('calendar');
   c.innerHTML = '';
-  if (!events.length) c.appendChild(el('div', 'muted', 'No events today'));
-  events.forEach(function (e) {
-    var row = el('div', 'row');
-    row.appendChild(el('span', 'muted', e.allDay ? 'All day' : fmtTime(e.start)));
-    row.appendChild(el('span', '', e.title));
-    c.appendChild(row);
-  });
+  var now = Date.now();
+  var timed = calEvents.filter(function (e) { return !e.allDay; });
+  var allDay = calEvents.filter(function (e) { return e.allDay; });
+  var upcoming = timed.filter(function (e) { return new Date(e.end).getTime() > now; });
+  var next = upcoming[0];
+
+  var nx = el('div', 'nx');
+  nx.appendChild(el('div', 'k', 'Next up'));
+  if (next) {
+    nx.appendChild(el('div', 't', next.title));
+    var s = el('div', 's', fmtTime(next.start) + ' – ' + fmtTime(next.end) + '  ·  ');
+    s.appendChild(el('span', 'cd', countdownText(next)));
+    nx.appendChild(s);
+  } else {
+    nx.appendChild(el('div', 't', 'Nothing else today'));
+  }
+  c.appendChild(nx);
+
+  var rest = allDay.concat(upcoming.slice(1));
+  if (rest.length) {
+    var list = el('div', 'evs');
+    rest.forEach(function (e) {
+      var row = el('div', 'ev');
+      row.appendChild(el('span', 'tm', e.allDay ? 'All day' : fmtTime(e.start)));
+      row.appendChild(el('span', 'ti', e.title));
+      list.appendChild(row);
+    });
+    c.appendChild(list);
+  }
+}
+
+function renderCalendar(events, reminders) {
+  calEvents = events || [];
+  renderCalendarView();
 
   var r = document.getElementById('reminders');
   r.innerHTML = '';
@@ -793,6 +842,7 @@ render(SAMPLE);
 renderCalendar(SAMPLE.calendar, SAMPLE.reminders);
 loadCalendar();
 setInterval(loadCalendar, CALENDAR_REFRESH_MS);
+setInterval(renderCalendarView, 30 * 1000);
 setPhotoUrls(SAMPLE.photos);
 loadPhotos();
 setInterval(loadPhotos, PHOTO_REFRESH_MS);
