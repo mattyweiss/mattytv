@@ -140,6 +140,8 @@ var NOW_PLAYING_REFRESH_MS = 15 * 1000;
 var PHOTO_LIST_URL = 'https://mattytv.matthew-weiss.workers.dev/photos/list';
 var PHOTO_FILE_URL = 'https://mattytv.matthew-weiss.workers.dev/photos/file?id=';
 var PHOTO_REFRESH_MS = 60 * 60 * 1000;
+var CALENDAR_URL = 'https://mattytv.matthew-weiss.workers.dev/today';
+var CALENDAR_REFRESH_MS = 5 * 60 * 1000;
 var nowState = { playing: false };
 var nowFetchedAt = 0;
 
@@ -211,7 +213,7 @@ var SAMPLE = {
     { team: 'Packers', logo: '', result: 'L', score: '13–26', opp: 'vs Rams', next: 'Next: @ Saints, Sun 12:00 PM' },
     { team: 'Marquette', logo: '', note: 'No recent result', next: 'Next: vs Wagner, Tue 6:30 PM' }
   ],
-  calendar: [{ time: '10:00', title: 'Sample event' }],
+  calendar: [{ start: null, allDay: true, title: 'Sample event' }],
   reminders: ['Sample reminder', 'Sample reminder'],
   music: { playing: false },
   photos: [
@@ -274,20 +276,39 @@ function renderSports(list) {
   list.forEach(function (item) { box.appendChild(sportCard(item, false)); });
 }
 
+function fmtTime(iso) {
+  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' });
+}
+
 function renderCalendar(events, reminders) {
   var c = document.getElementById('calendar');
   c.innerHTML = '';
+  if (!events.length) c.appendChild(el('div', 'muted', 'No events today'));
   events.forEach(function (e) {
-    c.appendChild(el('div', 'row', e.time + '  ' + e.title));
+    var row = el('div', 'row');
+    row.appendChild(el('span', 'muted', e.allDay ? 'All day' : fmtTime(e.start)));
+    row.appendChild(el('span', '', e.title));
+    c.appendChild(row);
   });
+
   var r = document.getElementById('reminders');
   r.innerHTML = '';
+  if (!reminders.length) r.appendChild(el('div', 'muted', 'No open reminders'));
   reminders.forEach(function (text) {
     var item = el('div', 'item');
     item.appendChild(el('span', 'dot'));
     item.appendChild(el('span', '', text));
     r.appendChild(item);
   });
+}
+
+function loadCalendar() {
+  fetch(CALENDAR_URL)
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.events) renderCalendar(j.events, j.reminders || []);
+    })
+    .catch(function () { /* keep what's showing */ });
 }
 
 var lastMusicKey = '';
@@ -468,7 +489,6 @@ function render(d) {
   lastData = d;
   renderWeather(d.weather);
   renderSports(d.sports);
-  renderCalendar(d.calendar, d.reminders);
 }
 
 var SPORTS_REFRESH_MS = 30 * 60 * 1000;
@@ -770,6 +790,9 @@ document.addEventListener('keydown', function (e) {
 tick();
 setInterval(function () { tick(); updateProgress(); }, 1000);
 render(SAMPLE);
+renderCalendar(SAMPLE.calendar, SAMPLE.reminders);
+loadCalendar();
+setInterval(loadCalendar, CALENDAR_REFRESH_MS);
 setPhotoUrls(SAMPLE.photos);
 loadPhotos();
 setInterval(loadPhotos, PHOTO_REFRESH_MS);
